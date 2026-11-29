@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<!-- Hero Section -->
+<section class="hero-section text-center">
+    <div class="container">
+        <h1><i class="bi bi-droplet-fill me-3"></i>BloodConnect</h1>
+        <p class="lead mb-4">Connecting blood donors with those in need. Every drop saves a life.</p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a th:href="@{/register}" class="btn btn-light btn-lg px-4" sec:authorize="!isAuthenticated()">
+                <i class="bi bi-person-plus me-2"></i>Register as Donor
+            </a>
+            <a th:href="@{/search/donors}" class="btn btn-outline-light btn-lg px-4">
+                <i class="bi bi-search me-2"></i>Find Donors
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-md-3 col-6">
+                <div class="card stat-card p-4">
+                    <div class="stat-number" th:text="${totalDonors}">0</div>
+                    <div class="stat-label">Registered Donors</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card stat-card p-4">
+                    <div class="stat-number" th:text="${availableDonors}">0</div>
+                    <div class="stat-label">Available Donors</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card stat-card p-4">
+                    <div class="stat-number" th:text="${totalRequests}">0</div>
+                    <div class="stat-label">Blood Requests</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="card stat-card p-4">
+                    <div class="stat-number" th:text="${fulfilledRequests}">0</div>
+                    <div class="stat-label">Lives Saved</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="py-5 bg-white">
+    <div class="container text-center">
+        <h2 class="mb-5 fw-bold">How It Works</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="step-icon"><i class="bi bi-person-plus"></i></div>
+                <h5>1. Register</h5>
+                <p class="text-muted">Create your account as a donor or recipient in just a few steps.</p>
+            </div>
+            <div class="col-md-4">
+                <div class="step-icon"><i class="bi bi-search"></i></div>
+                <h5>2. Search & Request</h5>
+                <p class="text-muted">Search for compatible donors or submit a blood request with details.</p>
+            </div>
+            <div class="col-md-4">
+                <div class="step-icon"><i class="bi bi-heart-pulse"></i></div>
+                <h5>3. Connect & Save Lives</h5>
+                <p class="text-muted">Get matched with donors and coordinate blood donation.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Blood Groups -->
+<section class="py-5">
+    <div class="container text-center">
+        <h2 class="mb-4 fw-bold">Blood Groups We Support</h2>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <span th:each="bg : ${bloodGroups}" class="badge badge-blood fs-5" th:text="${bg.displayName}">A+</span>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5 bg-danger text-white text-center">
+    <div class="container">
+        <h2 class="fw-bold mb-3">Ready to Save a Life?</h2>
+        <p class="lead mb-4">Join our community of blood donors and make a difference today.</p>
+        <a th:href="@{/register}" class="btn btn-light btn-lg px-5" sec:authorize="!isAuthenticated()">
+            <i class="bi bi-droplet-half me-2"></i>Become a Donor
+        </a>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

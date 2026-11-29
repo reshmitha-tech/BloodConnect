@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('About')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <h1 class="fw-bold text-danger mb-4"><i class="bi bi-info-circle me-2"></i>About BloodConnect</h1>
+            <div class="card p-4 mb-4">
+                <h4>Our Mission</h4>
+                <p>BloodConnect is a web-based platform designed to bridge the gap between blood donors and recipients. Our mission is to ensure that no one dies due to a shortage of blood by making it easy to find compatible donors quickly.</p>
+            </div>
+            <div class="card p-4 mb-4">
+                <h4>What We Do</h4>
+                <ul>
+                    <li>Connect blood donors with patients in need</li>
+                    <li>Allow easy registration for donors and recipients</li>
+                    <li>Enable quick search by blood group and location</li>
+                    <li>Track blood requests from creation to fulfillment</li>
+                    <li>Respect donor privacy with consent-based contact sharing</li>
+                </ul>
+            </div>
+            <div class="card p-4">
+                <h4>Why Donate Blood?</h4>
+                <p>Every 2 seconds, someone needs blood. A single donation can save up to 3 lives. By registering as a donor on BloodConnect, you become part of a life-saving network.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

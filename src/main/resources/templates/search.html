@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Find Donors')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="fw-bold text-danger mb-1"><i class="bi bi-search me-2"></i>Find Blood Donors</h2>
+            <p class="text-muted mb-0">Search registered donors across cities and connect to save lives</p>
+        </div>
+        <div sec:authorize="!isAuthenticated()">
+            <a th:href="@{/register}" class="btn btn-blood"><i class="bi bi-person-plus me-1"></i>Register as Donor</a>
+        </div>
+    </div>
+
+    <!-- Search Form -->
+    <div class="card p-4 mb-4 shadow-sm">
+        <form th:action="@{/search/donors}" method="get" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label fw-semibold">Blood Group</label>
+                <select name="bloodGroup" class="form-select">
+                    <option value="">-- All Blood Groups --</option>
+                    <option th:each="bg : ${bloodGroups}" th:value="${bg.name()}" th:text="${bg.displayName}"
+                            th:selected="${bg.name() == selectedBloodGroup}"></option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">City / Location</label>
+                <input type="text" name="city" class="form-control" placeholder="Search by city..." th:value="${selectedCity}">
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-blood flex-grow-1"><i class="bi bi-search me-1"></i>Search</button>
+                <a th:href="@{/search/donors}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results Section -->
+    <div th:if="${#lists.isEmpty(donors)}" class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>No donors found matching your search criteria. Try a different blood group or city.
+    </div>
+
+    <div th:if="${!#lists.isEmpty(donors)}">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0 text-muted">Found <strong class="text-dark" th:text="${#lists.size(donors)}">0</strong> available donor(s)</h5>
+        </div>
+        <div class="row g-4">
+            <div th:each="d : ${donors}" class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <h5 class="card-title fw-bold mb-1" th:text="${d.user != null ? d.user.name : 'Donor'}">Donor Name</h5>
+                                <span class="badge bg-success">Available</span>
+                            </div>
+                            <span class="badge badge-blood fs-6" th:text="${d.bloodGroup != null ? d.bloodGroup.displayName : 'N/A'}">A+</span>
+                        </div>
+                        <p class="text-muted mb-1">
+                            <i class="bi bi-geo-alt me-1 text-danger"></i>
+                            <span th:text="${d.city != null && !d.city.isBlank() ? d.city : 'Location not specified'}">City</span>
+                            <span th:if="${d.state != null && !d.state.isBlank()}" th:text="', ' + ${d.state}"></span>
+                        </p>
+                        <p class="text-muted mb-2">
+                            <i class="bi bi-heart-pulse me-1 text-danger"></i>
+                            Total Donations: <strong th:text="${d.totalDonations}">0</strong>
+                        </p>
+
+                        <div class="pt-2 border-top">
+                            <div th:if="${d.consentToShare && d.user != null && d.user.phone != null && !d.user.phone.isBlank()}">
+                                <span class="text-success small fw-semibold">
+                                    <i class="bi bi-telephone me-1"></i><span th:text="${d.user.phone}">Phone</span>
+                                </span>
+                            </div>
+                            <div th:if="${!d.consentToShare || d.user == null || d.user.phone == null || d.user.phone.isBlank()}">
+                                <span class="badge bg-light text-muted border">
+                                    <i class="bi bi-shield-lock me-1"></i>Contact via Blood Request
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

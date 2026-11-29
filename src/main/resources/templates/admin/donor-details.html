@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Donor Details')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container py-5">
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle me-2"></i><span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-danger mb-0"><i class="bi bi-person-badge me-2"></i>Donor Details</h2>
+        <div class="d-flex gap-2">
+            <a th:href="@{/admin/donors/{id}/history(id=${donor.id})}" class="btn btn-outline-info">
+                <i class="bi bi-clock-history me-1"></i>Donation History
+            </a>
+            <a th:href="@{/admin/donors}" class="btn btn-outline-secondary">Back to Donors</a>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header bg-danger text-white py-3">
+                    <h5 class="mb-0">Personal &amp; Donation Profile</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Donor ID:</strong> #<span th:text="${donor.id}">1</span></p>
+                    <p><strong>Name:</strong> <span th:text="${donor.user != null ? donor.user.name : '-'}">Name</span></p>
+                    <p><strong>Email:</strong> <span th:text="${donor.user != null ? donor.user.email : '-'}">Email</span></p>
+                    <p><strong>Phone:</strong> <span th:text="${donor.user != null && donor.user.phone != null ? donor.user.phone : '-'}">Phone</span></p>
+                    <p><strong>Location:</strong> <span th:text="${donor.city != null ? donor.city : '-'}">City</span><span th:if="${donor.state != null && !donor.state.isBlank()}" th:text="', ' + ${donor.state}"></span></p>
+                    <p><strong>Blood Group:</strong> <span class="badge badge-blood" th:text="${donor.bloodGroup != null ? donor.bloodGroup.displayName : 'N/A'}">A+</span></p>
+                    <p><strong>Total Completed Donations:</strong> <span class="badge bg-dark rounded-pill fs-6" th:text="${completedCount}">0</span></p>
+                    <p><strong>Last Donation Date:</strong> <span th:text="${donor.lastDonationDate != null ? donor.lastDonationDate : 'Never'}">Never</span></p>
+                    <p class="mb-0"><strong>Availability Status:</strong>
+                        <span th:if="${donor.availabilityStatus.name() == 'AVAILABLE'}" class="badge bg-success">AVAILABLE</span>
+                        <span th:if="${donor.availabilityStatus.name() == 'RESERVED'}" class="badge bg-warning text-dark">RESERVED</span>
+                        <span th:if="${donor.availabilityStatus.name() == 'UNAVAILABLE'}" class="badge bg-secondary">UNAVAILABLE</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">Active Assignment &amp; Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div th:if="${donor.assignedRequest != null}" class="alert alert-warning">
+                        <h6 class="fw-bold"><i class="bi bi-person-check me-1"></i>Currently Assigned Recipient</h6>
+                        <p class="mb-1"><strong>Request:</strong> #<span th:text="${donor.assignedRequest.id}">1</span> - <span th:text="${donor.assignedRequest.patientName}">Patient</span></p>
+                        <p class="mb-1"><strong>Hospital:</strong> <span th:text="${donor.assignedRequest.hospitalName}">Hospital</span> (<span th:text="${donor.assignedRequest.city}">City</span>)</p>
+                        <p class="mb-2"><strong>Contact:</strong> <span th:text="${donor.assignedRequest.contactPhone}">Phone</span></p>
+                        <form th:action="@{/admin/donors/{id}/cancel-assignment(id=${donor.id})}" method="post">
+                            <input type="hidden" name="redirectTo" th:value="'/admin/donors/' + ${donor.id}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                    onclick="return confirm('Cancel this assignment and set donor AVAILABLE?')">
+                                Cancel Assignment
+                            </button>
+                        </form>
+                    </div>
+                    <div th:if="${donor.assignedRequest == null}" class="text-muted mb-3">
+                        No active recipient assignment.
+                    </div>
+
+                    <div th:if="${donor.availabilityStatus.name() != 'RESERVED'}" class="mb-3">
+                        <form th:action="@{/admin/donors/{id}/availability(id=${donor.id})}" method="post" class="d-inline">
+                            <input type="hidden" name="redirectTo" th:value="'/admin/donors/' + ${donor.id}">
+                            <input type="hidden" name="status" th:value="${donor.availabilityStatus.name() == 'AVAILABLE' ? 'UNAVAILABLE' : 'AVAILABLE'}">
+                            <button type="submit" class="btn"
+                                    th:classappend="${donor.availabilityStatus.name() == 'AVAILABLE' ? 'btn-outline-secondary' : 'btn-success'}"
+                                    onclick="return confirm('Change donor availability status?')">
+                                <span th:text="${donor.availabilityStatus.name() == 'AVAILABLE' ? 'Mark Unavailable' : 'Mark Available'}">Toggle</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <hr>
+                    <h6 class="fw-bold">Record Completed Donation</h6>
+                    <form th:action="@{/admin/donors/{id}/record-donation(id=${donor.id})}" method="post" class="row g-2">
+                        <input type="hidden" name="redirectTo" th:value="'/admin/donors/' + ${donor.id}">
+                        <div class="col-md-6">
+                            <label class="form-label small">Date</label>
+                            <input type="date" name="donationDate" class="form-control form-control-sm"
+                                   th:value="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small">Units</label>
+                            <input type="number" name="units" class="form-control form-control-sm" min="1" value="1" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small">Linked Request (Optional)</label>
+                            <select name="requestId" class="form-select form-select-sm">
+                                <option value="">-- Direct / Walk-in --</option>
+                                <option th:each="req : ${activeRequests}" th:value="${req.id}"
+                                        th:selected="${donor.assignedRequest != null && donor.assignedRequest.id == req.id}"
+                                        th:text="'#' + ${req.id} + ' - ' + ${req.patientName}"></option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-sm btn-blood" onclick="return confirm('Record completed donation?')">Record Donation</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Donation History Table -->
+    <div class="card">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-clock-history text-danger me-2"></i>Donation History</h5>
+        </div>
+        <div class="card-body">
+            <div th:if="${#lists.isEmpty(history)}" class="text-muted">No donations recorded for this donor yet.</div>
+            <div class="table-responsive" th:if="${!#lists.isEmpty(history)}">
+                <table class="table table-hover align-middle">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Date</th>
+                        <th>Recipient / Request</th>
+                        <th>Units</th>
+                        <th>Status</th>
+                        <th>Notes</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="h : ${history}">
+                        <td th:text="${h.id}">1</td>
+                        <td th:text="${h.donationDate}">2026-11-29</td>
+                        <td>
+                            <span th:if="${h.bloodRequest != null}" th:text="'Request #' + ${h.bloodRequest.id} + ' - ' + ${h.bloodRequest.patientName}">Request</span>
+                            <span th:if="${h.bloodRequest == null}" th:text="${h.recipientName != null ? h.recipientName : 'Walk-in / Direct'}">Direct</span>
+                        </td>
+                        <td th:text="${h.unitsDonated}">1</td>
+                        <td>
+                            <span class="badge" th:classappend="${h.status.name() == 'COMPLETED' ? 'bg-success' : 'bg-secondary'}"
+                                  th:text="${h.status}">COMPLETED</span>
+                        </td>
+                        <td th:text="${h.notes != null ? h.notes : '-'}">-</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

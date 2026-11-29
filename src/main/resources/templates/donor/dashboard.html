@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Donor Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container py-5">
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show">
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show">
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="profile-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h2 class="mb-1">Welcome, <span th:text="${user.name}">Donor</span>!</h2>
+            <p class="mb-0 opacity-75">Donor Dashboard &bull; <span th:text="${user.email}">email</span></p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/donor/profile}" class="btn btn-light"><i class="bi bi-pencil-square me-1"></i>Edit Profile</a>
+            <form th:if="${donorProfile != null}" th:action="@{/donor/toggle-availability}" method="post">
+                <button type="submit" class="btn" th:classappend="${donorProfile.available ? 'btn-warning' : 'btn-success'}">
+                    <i class="bi bi-toggle-on me-1"></i>
+                    <span th:text="${donorProfile.available ? 'Mark Unavailable' : 'Mark Available'}">Toggle</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div th:if="${donorProfile == null}" class="alert alert-warning">
+        <i class="bi bi-exclamation-circle me-2"></i>
+        Your donor profile is incomplete! Please <a th:href="@{/donor/profile}" class="alert-link">complete your profile</a> to specify your blood group and appear in donor searches.
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card dashboard-stat">
+                <i class="bi bi-droplet-fill"></i>
+                <h3 th:text="${donorProfile != null && donorProfile.bloodGroup != null ? donorProfile.bloodGroup.displayName : 'N/A'}">-</h3>
+                <p class="text-muted mb-0">Blood Group</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card dashboard-stat">
+                <i class="bi bi-check-circle-fill"></i>
+                <h3 th:text="${donorProfile != null && donorProfile.available ? 'Available' : 'Unavailable'}">-</h3>
+                <p class="text-muted mb-0">Availability Status</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card dashboard-stat">
+                <i class="bi bi-heart-fill"></i>
+                <h3 th:text="${donorProfile != null ? donorProfile.totalDonations : 0}">0</h3>
+                <p class="text-muted mb-0">Total Donations</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-3 mb-4 flex-wrap">
+        <a th:href="@{/donor/search}" class="btn btn-blood"><i class="bi bi-search me-1"></i>Search Donors</a>
+        <a th:href="@{/donor/requests}" class="btn btn-outline-blood"><i class="bi bi-list-ul me-1"></i>Matching Blood Requests</a>
+        <a th:href="@{/donor/history}" class="btn btn-outline-blood"><i class="bi bi-clock-history me-1"></i>Donation History</a>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-activity text-danger me-2"></i>Recent Blood Requests</h5>
+        </div>
+        <div class="card-body">
+            <div th:if="${#lists.isEmpty(recentRequests)}" class="text-muted">No recent blood requests.</div>
+            <div class="table-responsive" th:if="${!#lists.isEmpty(recentRequests)}">
+                <table class="table table-hover align-middle">
+                    <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Blood Group</th>
+                        <th>Units</th>
+                        <th>Hospital</th>
+                        <th>City</th>
+                        <th>Urgency</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="req : ${recentRequests}">
+                        <td th:text="${req.patientName}">Patient</td>
+                        <td><span class="badge badge-blood" th:text="${req.bloodGroup.displayName}">A+</span></td>
+                        <td th:text="${req.unitsRequired}">1</td>
+                        <td th:text="${req.hospitalName}">Hospital</td>
+                        <td th:text="${req.city}">City</td>
+                        <td><span class="badge" th:classappend="${'urgency-' + #strings.toLowerCase(req.urgencyLevel)}" th:text="${req.urgencyLevel}">NORMAL</span></td>
+                        <td><span class="badge" th:classappend="${'status-' + #strings.toLowerCase(req.status)}" th:text="${req.status}">PENDING</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

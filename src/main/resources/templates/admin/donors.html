@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Donors')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div class="container py-5">
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle me-2"></i><span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h2 class="fw-bold text-danger mb-0"><i class="bi bi-droplet-fill me-2"></i>Admin Donor Management</h2>
+        <a th:href="@{/admin/dashboard}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back to Dashboard</a>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form th:action="@{/admin/donors}" method="get" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Availability Status</label>
+                    <select name="status" class="form-select">
+                        <option value="">-- All Statuses --</option>
+                        <option th:each="st : ${availabilityStatuses}" th:value="${st.name()}" th:text="${st.name()}"
+                                th:selected="${st.name() == selectedStatus}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Blood Group</label>
+                    <select name="bloodGroup" class="form-select">
+                        <option value="">-- All Blood Groups --</option>
+                        <option th:each="bg : ${bloodGroups}" th:value="${bg.name()}" th:text="${bg.displayName}"
+                                th:selected="${bg.name() == selectedBloodGroup}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">City / Location</label>
+                    <input type="text" name="city" class="form-control" placeholder="Search city..." th:value="${selectedCity}">
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-blood flex-grow-1"><i class="bi bi-funnel me-1"></i>Filter</button>
+                    <a th:href="@{/admin/donors}" class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Donors Table -->
+    <div class="card">
+        <div class="card-body">
+            <div th:if="${#lists.isEmpty(donors)}" class="alert alert-info mb-0">
+                <i class="bi bi-info-circle me-2"></i>No donor profiles found matching the criteria.
+            </div>
+            <div class="table-responsive" th:if="${!#lists.isEmpty(donors)}">
+                <table class="table table-hover align-middle">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Donor Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Blood Group</th>
+                        <th>City</th>
+                        <th>Total Donations</th>
+                        <th>Availability</th>
+                        <th>Last Donation</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="d : ${donors}">
+                        <td th:text="${d.id}">1</td>
+                        <td class="fw-semibold" th:text="${d.user != null ? d.user.name : '-'}">Name</td>
+                        <td th:text="${d.user != null ? d.user.email : '-'}">Email</td>
+                        <td th:text="${d.user != null && d.user.phone != null ? d.user.phone : '-'}">Phone</td>
+                        <td><span class="badge badge-blood" th:text="${d.bloodGroup != null ? d.bloodGroup.displayName : 'N/A'}">A+</span></td>
+                        <td th:text="${d.city != null ? d.city : '-'}">City</td>
+                        <td>
+                            <span class="badge bg-dark rounded-pill fs-6"
+                                  th:text="${donationCounts != null && donationCounts.containsKey(d.id) ? donationCounts.get(d.id) : d.totalDonations}">0</span>
+                        </td>
+                        <td>
+                            <span th:if="${d.availabilityStatus.name() == 'AVAILABLE'}" class="badge bg-success">AVAILABLE</span>
+                            <span th:if="${d.availabilityStatus.name() == 'RESERVED'}" class="badge bg-warning text-dark">RESERVED</span>
+                            <span th:if="${d.availabilityStatus.name() == 'UNAVAILABLE'}" class="badge bg-secondary">UNAVAILABLE</span>
+                        </td>
+                        <td th:text="${d.lastDonationDate != null ? d.lastDonationDate : 'Never'}">-</td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-1">
+                                <a th:href="@{/admin/donors/{id}(id=${d.id})}" class="btn btn-sm btn-outline-primary" title="View Details">
+                                    <i class="bi bi-eye"></i> Details
+                                </a>
+                                <a th:href="@{/admin/donors/{id}/history(id=${d.id})}" class="btn btn-sm btn-outline-info" title="View Donation History">
+                                    <i class="bi bi-clock-history"></i> History
+                                </a>
+                                <button type="button" class="btn btn-sm btn-blood"
+                                        data-bs-toggle="modal"
+                                        th:data-bs-target="'#recordModal-' + ${d.id}">
+                                    <i class="bi bi-plus-circle"></i> Record Donation
+                                </button>
+
+                                <!-- Availability Toggle (only when not RESERVED) -->
+                                <form th:if="${d.availabilityStatus.name() == 'AVAILABLE'}"
+                                      th:action="@{/admin/donors/{id}/availability(id=${d.id})}" method="post" class="d-inline">
+                                    <input type="hidden" name="status" value="UNAVAILABLE">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                            onclick="return confirm('Mark this donor as UNAVAILABLE?')">
+                                        Mark Unavailable
+                                    </button>
+                                </form>
+                                <form th:if="${d.availabilityStatus.name() == 'UNAVAILABLE'}"
+                                      th:action="@{/admin/donors/{id}/availability(id=${d.id})}" method="post" class="d-inline">
+                                    <input type="hidden" name="status" value="AVAILABLE">
+                                    <button type="submit" class="btn btn-sm btn-outline-success"
+                                            onclick="return confirm('Mark this donor as AVAILABLE?')">
+                                        Mark Available
+                                    </button>
+                                </form>
+
+                                <!-- Assign to Request (when AVAILABLE) -->
+                                <button th:if="${d.availabilityStatus.name() == 'AVAILABLE'}"
+                                        type="button" class="btn btn-sm btn-outline-warning text-dark"
+                                        data-bs-toggle="modal"
+                                        th:data-bs-target="'#assignModal-' + ${d.id}">
+                                    <i class="bi bi-link-45deg"></i> Assign
+                                </button>
+
+                                <!-- View Assigned Recipient & Cancel Assignment (when RESERVED) -->
+                                <button th:if="${d.availabilityStatus.name() == 'RESERVED'}"
+                                        type="button" class="btn btn-sm btn-warning text-dark"
+                                        data-bs-toggle="modal"
+                                        th:data-bs-target="'#reservedModal-' + ${d.id}">
+                                    <i class="bi bi-person-check"></i> Assigned Recipient
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modals for each donor -->
+<div th:each="d : ${donors}">
+    <!-- Record Donation Modal -->
+    <div class="modal fade" th:id="'recordModal-' + ${d.id}" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form th:action="@{/admin/donors/{id}/record-donation(id=${d.id})}" method="post">
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title">Record Completed Donation</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mb-3">Donor: <strong th:text="${d.user != null ? d.user.name : 'Donor #' + d.id}">Donor</strong>
+                            (<span th:text="${d.bloodGroup != null ? d.bloodGroup.displayName : 'N/A'}">A+</span>)</p>
+                        <div class="mb-3">
+                            <label class="form-label">Link to Blood Request (Optional)</label>
+                            <select name="requestId" class="form-select">
+                                <option value="">-- Direct / Walk-in Donation --</option>
+                                <option th:each="req : ${activeRequests}" th:value="${req.id}"
+                                        th:selected="${d.assignedRequest != null && d.assignedRequest.id == req.id}"
+                                        th:text="'#' + ${req.id} + ' - ' + ${req.patientName} + ' (' + ${req.bloodGroup.displayName} + ', ' + ${req.hospitalName} + ')'">
+                                </option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Recipient / Patient Name (if no request selected)</label>
+                            <input type="text" name="recipientName" class="form-control" placeholder="Optional recipient name">
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Donation Date *</label>
+                                <input type="date" name="donationDate" class="form-control"
+                                       th:value="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Units Donated *</label>
+                                <input type="number" name="units" class="form-control" min="1" value="1" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Notes</label>
+                            <textarea name="notes" class="form-control" rows="2" placeholder="Optional notes"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-blood" onclick="return confirm('Record this completed donation?')">Save Donation</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assign to Request Modal -->
+    <div th:if="${d.availabilityStatus.name() == 'AVAILABLE'}" class="modal fade" th:id="'assignModal-' + ${d.id}" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form th:action="@{/admin/donors/{id}/assign(id=${d.id})}" method="post">
+                    <div class="modal-header bg-warning text-dark">
+                        <h5 class="modal-title">Assign Donor to Blood Request</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Assign <strong th:text="${d.user != null ? d.user.name : 'Donor'}">Donor</strong> and mark status as <strong>RESERVED</strong>:</p>
+                        <div class="mb-3">
+                            <label class="form-label">Select Active Blood Request *</label>
+                            <select name="requestId" class="form-select" required>
+                                <option value="">-- Select Request --</option>
+                                <option th:each="req : ${activeRequests}" th:value="${req.id}"
+                                        th:text="'#' + ${req.id} + ' - ' + ${req.patientName} + ' (' + ${req.bloodGroup.displayName} + ', ' + ${req.city} + ')'">
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-warning text-dark" onclick="return confirm('Reserve this donor for the selected request?')">Reserve Donor</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reserved Info & Cancel Assignment Modal -->
+    <div th:if="${d.availabilityStatus.name() == 'RESERVED'}" class="modal fade" th:id="'reservedModal-' + ${d.id}" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title">Active Donor Assignment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div th:if="${d.assignedRequest != null}">
+                        <p><strong>Request ID:</strong> #<span th:text="${d.assignedRequest.id}">1</span></p>
+                        <p><strong>Patient / Recipient:</strong> <span th:text="${d.assignedRequest.patientName}">Patient</span></p>
+                        <p><strong>Blood Group Needed:</strong> <span class="badge badge-blood" th:text="${d.assignedRequest.bloodGroup.displayName}">A+</span></p>
+                        <p><strong>Hospital:</strong> <span th:text="${d.assignedRequest.hospitalName}">Hospital</span></p>
+                        <p><strong>City:</strong> <span th:text="${d.assignedRequest.city}">City</span></p>
+                        <p><strong>Contact Phone:</strong> <span th:text="${d.assignedRequest.contactPhone}">Phone</span></p>
+                    </div>
+                    <div th:if="${d.assignedRequest == null}" class="text-muted">
+                        Donor is marked RESERVED.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <form th:action="@{/admin/donors/{id}/cancel-assignment(id=${d.id})}" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-outline-danger"
+                                onclick="return confirm('Cancel this assignment and restore donor to AVAILABLE?')">
+                            Cancel Assignment
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
