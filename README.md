@@ -1,18 +1,18 @@
-** BloodConnect – Blood Donation Management System**
+# BloodConnect – Blood Donation Management System
 
-** About the Project**
+# About the Project
 
 BloodConnect is a web-based Blood Donation Management System designed to connect blood donors with recipients who need blood. The system helps manage donor information, search for donors based on blood group and location, manage blood requests, track donation history, and handle donor assignments through an admin dashboard.
 
 The main aim of this project is to make the process of finding blood donors easier, faster, and more organized.
 
-** Problem Statement**
+# Problem Statement
 
 Finding suitable blood donors during emergencies is often difficult due to the lack of a centralized system. Traditional methods of searching for donors through phone calls, social media, or manual records can consume valuable time.
 
 BloodConnect addresses this problem by providing a centralized platform where donors and recipients can interact, donors can be searched based on blood group and location, and administrators can manage donor records and blood donation requests.
 
-** Proposed Solution**
+# Proposed Solution
 
 BloodConnect provides a web-based platform with three main roles:
 
@@ -20,7 +20,7 @@ BloodConnect provides a web-based platform with three main roles:
 - Recipient: Can search for suitable donors and submit blood requests.
 - Admin: Can manage donors, recipients, blood requests, donor availability, assignments, and donation records.
 
-** Features**
+# Features
 
 - Donor Registration and Management
 - Recipient Registration and Management
@@ -35,7 +35,7 @@ BloodConnect provides a web-based platform with three main roles:
 - Donor and Recipient Management
 - Centralized Blood Donation Records
 
-** Technologies Used**
+# Technologies Used
 ```
 Technology| Purpose
 Java| Backend programming
@@ -50,7 +50,7 @@ JavaScript| Frontend interactivity
 Thymeleaf| Server-side templates
 Maven| Build and dependency management
 ```
-** Project Architecture**
+# Project Architecture
 The project follows a layered architecture:
 
 1. Presentation Layer – HTML, CSS, JavaScript and Thymeleaf.
@@ -59,7 +59,7 @@ The project follows a layered architecture:
 4. Repository Layer – Handles database interactions.
 5. Database Layer – MySQL stores donor, recipient, request and donation information.
 
-** System Workflow**
+# System Workflow
 
 1. Donors and recipients register in the system.
 2. Donors provide their blood group and location details.
@@ -69,9 +69,9 @@ The project follows a layered architecture:
 6. Donor availability is updated according to the assignment status.
 7. Completed donations are recorded and donation history is maintained.
 
-** Modules**
+# Modules
 
-**1. Donor Module**
+# 1. Donor Module
 
 - Donor registration
 - Donor profile management
@@ -80,7 +80,7 @@ The project follows a layered architecture:
 - Availability status
 - Donation history
 
-**2. Recipient Module**
+# 2. Recipient Module
 
 - Recipient registration
 - Blood requirement details
@@ -88,7 +88,7 @@ The project follows a layered architecture:
 - Blood request management
 - Request status tracking
 
-**3. Admin Module**
+# 3. Admin Module
 
 - Admin dashboard
 - Donor management
@@ -98,20 +98,20 @@ The project follows a layered architecture:
 - Availability management
 - Donation tracking
 
-**4. Donor Search Module**
+# 4. Donor Search Module
 
 - Search donors by blood group
 - Search donors by location
 - View available donors
 
-**5. Donation Management Module**
+# 5. Donation Management Module
 
 - Record completed donations
 - Track donation count
 - Maintain donation history
 - Manage donor status
 
-** Database**
+# Database
 
 Database Management System: MySQL
 
@@ -128,24 +128,24 @@ The database is used to maintain information such as:
 
 «The actual database table names and structure depend on the entities implemented in the project.»
 
-** How to Run the Project**
+# How to Run the Project
 
-** Prerequisites**
+# Prerequisites
 
 - Java JDK (version compatible with the project)
 - MySQL Server
 - Maven (or the included Maven Wrapper)
 - Web browser
 
-Step 1: Clone the Repository
+# Step 1: Clone the Repository
 
 git clone https://github.com/YOUR-USERNAME/BloodConnect.git
 
-Step 2: Navigate to the Project Folder
+# Step 2: Navigate to the Project Folder
 
 cd BloodConnect
 
-Step 3: Configure MySQL
+# Step 3: Configure MySQL
 
 Start MySQL Server and create the database required by the application.
 
@@ -165,7 +165,7 @@ spring.jpa.hibernate.ddl-auto=update
 
 «Use the configuration already present in your project and replace the example credentials with your own. Never upload your actual database password to GitHub.»
 
-Step 4: Run the Application
+# Step 4: Run the Application
 
 On Windows:
 
@@ -175,13 +175,13 @@ If Maven is installed:
 
 mvn spring-boot:run
 
-Step 5: Open the Application
+# Step 5: Open the Application
 
 Open your browser and visit:
 
 http://localhost:8080
 
- Project Structure
+# Project Structure
 ```
 BloodConnect/
 ├── src/
@@ -203,7 +203,7 @@ BloodConnect/
 ```
 «The structure above is a general representation. The exact folders and filenames may vary based on the implementation.»
 
-** Security Considerations**
+# Security Considerations
 
 - Protect administrator access.
 - Do not expose database credentials.
@@ -211,7 +211,7 @@ BloodConnect/
 - Protect sensitive donor information.
 - Confirm blood compatibility and donation eligibility with qualified healthcare professionals.
 
-** Future Enhancements**
+# Future Enhancements
 
 - Email and SMS notifications
 - OTP-based authentication
@@ -222,12 +222,12 @@ BloodConnect/
 - Improved reporting and analytics
 - Enhanced authentication and security
 
- ** Project Purpose**
+ # Project Purpose
 
 This project was developed as an academic/software development project to demonstrate web application development, database management, backend integration, user management, and CRUD operations using Java and Spring Boot.
 
-** Project: BloodConnect – Blood Donation Management System**
+# Project: BloodConnect – Blood Donation Management System
 
-** License**
+# License
 
 This project is intended for educational and demonstration purposes. A license can be added if the project is intended for public reuse.
